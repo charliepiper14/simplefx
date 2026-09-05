@@ -96,12 +96,31 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   /* CTA */
   .cta{margin-top:18px;background:linear-gradient(135deg,var(--dark),#3a6a1d);border-radius:var(--radius);color:#fff;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+  .cta .l .freetag{display:inline-flex;align-items:center;gap:7px;background:rgba(108,194,74,.18);border:1px solid var(--green);color:#eaf5e2;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:5px 11px;border-radius:20px;margin-bottom:9px;}
+  .cta .l .freetag .d{width:7px;height:7px;border-radius:50%;background:var(--green);}
   .cta .l h2{font-size:20px;margin-bottom:4px;}
+  .cta .l h2 .hl{color:var(--green);}
   .cta .l p{color:#cfe3c2;font-size:14px;}
-  .cta .l .range{color:#fff;font-weight:700;margin-top:6px;font-size:14px;}
-  .cta .l .range b{color:var(--green);}
   .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:14px 26px;font-size:16px;font-weight:700;border:0;border-radius:12px;cursor:pointer;gap:8px;font-family:inherit;transition:all .25s ease;background:linear-gradient(135deg,var(--green),var(--green-d));color:#14210c;}
   .btn:hover{transform:translateY(-2px);box-shadow:0 10px 18px -6px rgba(108,194,74,.6);}
+
+  /* sticky booking bar */
+  .stickybar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:linear-gradient(135deg,var(--dark),#3a6a1d);border-top:1px solid var(--green);box-shadow:0 -8px 24px rgba(0,0,0,.28);transform:translateY(110%);transition:transform .35s ease;}
+  .stickybar.show{transform:translateY(0);}
+  .stickybar .inner{max-width:var(--maxw);margin:0 auto;padding:12px 1rem;display:flex;align-items:center;justify-content:space-between;gap:14px;}
+  .stickybar .t{color:#fff;font-size:14.5px;font-weight:700;line-height:1.35;}
+  .stickybar .t small{display:block;color:#cfe3c2;font-size:12.5px;font-weight:500;}
+  .stickybar .acts{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .stickybar .btn{min-height:44px;padding:11px 20px;font-size:15px;}
+  .stickybar .x{background:transparent;border:0;color:#9dbb8c;font-size:20px;line-height:1;cursor:pointer;padding:8px;font-family:inherit;}
+  .stickybar .x:hover{color:#fff;}
+  @media(max-width:620px){
+    .stickybar .inner{padding:10px .75rem;gap:8px;}
+    .stickybar .t{font-size:13px;}
+    .stickybar .t small{display:none;}
+    .stickybar .btn{padding:11px 14px;font-size:14px;}
+  }
+  @media(prefers-reduced-motion:reduce){.stickybar{transition:none;}}
 
   /* proof strip */
   .proof{padding:24px 0 6px;}
@@ -174,11 +193,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <!-- CTA (lean: book a call, with the qualifying range) -->
     <div class="cta">
       <div class="l">
-        <h2>Ready for the next step?</h2>
-        <p>Book a free, no pressure call with Richard to find the path that is right for you.</p>
-        <div class="range" id="ctaRange">Programmes from <b>£2,000</b> to <b>£7,000</b></div>
+        <span class="freetag" id="ctaTag"><span class="d"></span>Free · 15 minutes · No pressure</span>
+        <h2 id="ctaHead">Your <span class="hl">free</span> call with Richard</h2>
+        <p id="ctaSub">A relaxed chat about where you are now and a realistic next step. No cost, no obligation.</p>
       </div>
-      <a class="btn book-cta" id="bookBtn" href="#" data-src="portal">Book your call with Richard</a>
+      <a class="btn book-cta" id="bookBtn" href="#" data-src="portal">Book your free call</a>
     </div>
   </div></section>
 
@@ -191,6 +210,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="aw"><div class="t">Best Forex Education</div><div class="y">UK 2023</div></div>
     </div>
   </div></div></section>
+
+  <!-- sticky booking bar: appears once the session is being watched -->
+  <div class="stickybar" id="stickyBar" role="region" aria-label="Book your call">
+    <div class="inner">
+      <div class="t" id="stickyText">Ready to talk it through?<small>Free 15 minute call with Richard. No pressure.</small></div>
+      <div class="acts">
+        <a class="btn" id="stickyBtn" href="#" data-src="sticky">Book your free call</a>
+        <button class="x" id="stickyClose" type="button" aria-label="Close">&times;</button>
+      </div>
+    </div>
+  </div>
 
   <!-- footer -->
   <footer class="foot"><div class="wrap">
@@ -230,8 +260,23 @@ var CONFIG = {
   // Richard's booking link (NOT the agency link)
   booking: { url: "https://simple-fx.net/lp/isfx4me-book.html" },
 
-  priceLow: "£2,000",
-  priceHigh: "£7,000"
+  // STICKY BOOKING BAR. Appears this many seconds after the session video starts.
+  // Set enabled:false to switch it off. Tune afterSeconds to the video length.
+  stickyCta: {
+    enabled: true,
+    afterSeconds: 300,
+    headline: "Ready to talk it through?",
+    sub: "Free 15 minute call with Richard. No pressure.",
+    button: "Book your free call"
+  },
+
+  // CTA COPY. Leave cta.tag empty to hide the pill.
+  cta: {
+    tag: "Free · 15 minutes · No pressure",
+    headline: "Your <span class=\"hl\">free</span> call with Richard",
+    sub: "A relaxed chat about where you are now and a realistic next step. No cost, no obligation.",
+    button: "Book your free call"
+  }
 };
 
 /* ---------- apply config ---------- */
@@ -248,7 +293,12 @@ var CONFIG = {
   document.title = "Simple FX — " + CONFIG.sessionTitle;
   var s = CONFIG.host.stats.map(function(x){ return '<div class="stat"><div class="v">'+x.v+'</div><div class="l">'+x.l+'</div></div>'; }).join('');
   document.getElementById('hostStats').innerHTML = s;
-  document.getElementById('ctaRange').innerHTML = 'Programmes from <b>'+CONFIG.priceLow+'</b> to <b>'+CONFIG.priceHigh+'</b>';
+  var tagEl = document.getElementById('ctaTag');
+  if(CONFIG.cta && CONFIG.cta.tag){ tagEl.innerHTML = '<span class="d"></span>' + CONFIG.cta.tag; }
+  else { tagEl.style.display = 'none'; }
+  if(CONFIG.cta && CONFIG.cta.headline){ document.getElementById('ctaHead').innerHTML = CONFIG.cta.headline; }
+  if(CONFIG.cta && CONFIG.cta.sub){ document.getElementById('ctaSub').textContent = CONFIG.cta.sub; }
+  if(CONFIG.cta && CONFIG.cta.button){ document.getElementById('bookBtn').textContent = CONFIG.cta.button; }
 })();
 
 /* ---------- tracking + links ---------- */
@@ -256,8 +306,46 @@ function params(){ return new URLSearchParams(window.location.search); }
 function withParams(u){ if(!u || u.indexOf('REPLACE')>-1) return "#"; var p=params(); if(Array.from(p).length===0) return u; return u+(u.indexOf('?')>-1?'&':'?')+p.toString(); }
 function track(ev,d){ window.dataLayer=window.dataLayer||[]; window.dataLayer.push(Object.assign({event:ev},d||{})); }
 (function(){
-  var b=document.getElementById('bookBtn'); b.href=withParams(CONFIG.booking.url);
+  var url=withParams(CONFIG.booking.url);
+  var b=document.getElementById('bookBtn'); b.href=url;
   b.addEventListener('click',function(){ track('sfx_book_call',{source:'portal'}); });
+
+  var sb=document.getElementById('stickyBtn'); sb.href=url;
+  sb.addEventListener('click',function(){ track('sfx_book_call',{source:'sticky'}); });
+})();
+
+/* ============================================================
+   STICKY BOOKING BAR
+   Revealed once the session has been playing for a while, so it
+   never interrupts the opening. Dismissible, and it stays
+   dismissed for the rest of the visit.
+   ============================================================ */
+var showStickyBar = (function(){
+  var cfg = CONFIG.stickyCta || {};
+  var bar = document.getElementById('stickyBar');
+  var dismissed = false, shown = false;
+
+  if(!cfg.enabled){ bar.parentNode.removeChild(bar); return function(){}; }
+
+  if(cfg.headline || cfg.sub){
+    document.getElementById('stickyText').innerHTML =
+      (cfg.headline||'') + (cfg.sub ? '<small>'+cfg.sub+'</small>' : '');
+  }
+  if(cfg.button){ document.getElementById('stickyBtn').textContent = cfg.button; }
+
+  document.getElementById('stickyClose').addEventListener('click', function(){
+    dismissed = true; bar.classList.remove('show');
+    document.body.style.paddingBottom = '';
+    track('sfx_sticky_dismissed',{});
+  });
+
+  return function(){
+    if(shown || dismissed) return;
+    shown = true;
+    bar.classList.add('show');
+    document.body.style.paddingBottom = bar.offsetHeight + 'px';
+    track('sfx_sticky_shown',{});
+  };
 })();
 
 /* ============================================================
@@ -308,6 +396,8 @@ function track(ev,d){ window.dataLayer=window.dataLayer||[]; window.dataLayer.pu
         '<div style="font-size:14px;color:#a9c79b;max-width:340px;">Your recorded session plays here.</div></div>';
     }
     track('sfx_watch_start', { session: CONFIG.sessionTitle });
+    var delay = ((CONFIG.stickyCta && CONFIG.stickyCta.afterSeconds) || 300) * 1000;
+    setTimeout(showStickyBar, delay);
   }
   document.readyState==='loading' ? document.addEventListener('DOMContentLoaded', tick) : tick();
 })();
